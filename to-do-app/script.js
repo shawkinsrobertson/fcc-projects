@@ -35,6 +35,7 @@ const sidebarCloseBtn = document.getElementById('logo');
 const search = document.getElementById('search');
 const sortAlphaBtn = document.getElementById('sort-alpha');
 const sortDueFirstBtn = document.getElementById('sort-due-first');
+const mobileHeaderIcons = document.querySelectorAll('.mobile-header-icon');
 
 
 // const deleteListsBtn = document.getElementById('delete-lists-btn');
@@ -127,7 +128,8 @@ const hasChanges = (form, current = {}) => {
 const toggleCollapsable = (el) => {
     const subtaskLists = Array.from(document.querySelectorAll('.subtask-container'));
     const subtaskList = subtaskLists.find(list => list.id === el.dataset.list);
-    subtaskList.classList.toggle('hidden');
+    const isExpanded = subtaskList.classList.toggle('hidden') === false;
+    el.setAttribute('aria-expanded', String(isExpanded));
 }
 
 const sortByAlpha = () => {
@@ -160,6 +162,14 @@ const sortedTasks = taskData.filter(task => !task.parentId).sort((a,b) => {
     };
     updateSubtaskContainer();  
 };
+
+const countSubtasks = (el) => {
+    const count = el.childElementCount;
+    if(!count) {
+        return '';
+    }
+   return count;    
+}
 
 
 //TASKS ---------------------------------------------------------------------
@@ -255,6 +265,9 @@ const updateSubtaskContainer = () => {
         const parentTask = container.closest('.task');
         const subtasks = taskData.filter(task => task.parentId === parentTask.id);
         container.replaceChildren(...subtasks.map(createTaskElement));
+        const countDisplay = parentTask.querySelector('.subtask-count');
+        const count = countSubtasks(container);
+        countDisplay.textContent = count ? `(${count})` : '';
     })
 
     feather.replace();
@@ -291,14 +304,22 @@ const createTaskElement = (task) => {
 
         const editButton = document.createElement('button');
         editButton.type = 'button';
-        editButton.className = 'btn';
-        editButton.textContent = 'Edit';
+        editButton.className = 'icon-btn subtask-action-btn';
+        editButton.setAttribute('aria-label', `Edit ${task.title}`);
+        const editIcon = document.createElement('i');
+        editIcon.dataset.feather = 'edit-2';
+        editIcon.setAttribute('aria-hidden', 'true');
+        editButton.append(editIcon);
         editButton.addEventListener('click', () => editTask(editButton));
 
         const deleteButton = document.createElement('button');
         deleteButton.type = 'button';
-        deleteButton.className = 'btn';
-        deleteButton.textContent = 'Delete';
+        deleteButton.className = 'icon-btn subtask-action-btn delete-subtask-btn';
+        deleteButton.setAttribute('aria-label', `Delete ${task.title}`);
+        const deleteIcon = document.createElement('i');
+        deleteIcon.dataset.feather = 'trash-2';
+        deleteIcon.setAttribute('aria-hidden', 'true');
+        deleteButton.append(deleteIcon);
         deleteButton.addEventListener('click', () => deleteTask(deleteButton));
 
         actions.append(editButton, deleteButton);
@@ -353,7 +374,6 @@ const createTaskElement = (task) => {
         const content = document.createElement('div');
         content.className = 'task-content';
 
-
         if (task.date) {
             const date = document.createElement('p');
             date.className = 'task-date';
@@ -375,13 +395,20 @@ const createTaskElement = (task) => {
             content.append(list);
         }
 
+        if (content.childElementCount) {
+            body.append(content);
+        }
+
         if (task.description) {
+            const descriptionContainer = document.createElement('div');
+            descriptionContainer.className = 'task-content-2';
+
             const description = document.createElement('p');
             description.className = 'task-description';
             description.textContent = task.description;
-            content.append(description);
+            descriptionContainer.append(description);
+            body.append(descriptionContainer);
         }
-
 
         const subtasks = document.createElement('div');
         subtasks.className = 'subtasks';
@@ -390,10 +417,14 @@ const createTaskElement = (task) => {
         const subtasksHeader = document.createElement('div');
         subtasksHeader.className = 'subtasks-header';
 
-        if(taskData.some(item => item.parentId === task.id)) {
+        const hasSubtasks = taskData.some(item => item.parentId === task.id);
+        const subtaskContainerId = `subtasks-${task.id}`;
+        if(hasSubtasks) {
             const collapseBtn = document.createElement('button');
             collapseBtn.className = 'icon-btn';
-            collapseBtn.dataset.list = task.id;
+            collapseBtn.dataset.list = subtaskContainerId;
+            collapseBtn.setAttribute('aria-expanded', 'false');
+            collapseBtn.setAttribute('aria-controls', subtaskContainerId);
             collapseBtn.addEventListener('click', () => toggleCollapsable(collapseBtn));
 
             const icon = document.createElement('i');
@@ -408,19 +439,22 @@ const createTaskElement = (task) => {
         subtasksTitle.className = 'subtasks-title';
         subtasksTitle.textContent = 'subtasks';
 
+        const subtasksCount = document.createElement('span');
+        subtasksCount.className = 'subtask-count';
+
         const addSubtasksBtn = document.createElement('button');
         addSubtasksBtn.className = 'btn';
         addSubtasksBtn.textContent = '+ add';
 
-        subtasksHeader.append(subtasksTitle, addSubtasksBtn);
+        subtasksHeader.append(subtasksTitle, subtasksCount, addSubtasksBtn);
 
         const subtaskContainer = document.createElement('div');
         subtaskContainer.className = 'subtask-container';
-        subtaskContainer.id = task.id;
+        subtaskContainer.id = subtaskContainerId;
+        subtaskContainer.classList.toggle('hidden', hasSubtasks);
         
         subtasks.append(subtasksHeader, subtaskContainer);
 
-        body.append(content);
         card.append(header, body, subtasks);
 
     };
@@ -732,6 +766,74 @@ if(listData.length) {
 }
 
 
+//CALENDAR ----------------------------------------------------------------------------
+const daysGrid = document.getElementById('daysGrid');
+const dateHeader = document.querySelector('.month-year');
+const date = new Date();
+
+function renderCalendar() {
+    dateHeader.textContent = '';
+  daysGrid.innerHTML = '';
+  const firstDay = new Date(date.getFullYear(), date.getMonth(), 1).getDay();
+  const lastDay = new Date(date.getFullYear(), date.getMonth() +1, 0).getDay();
+  const daysInMonth = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
+  const prevDays = new Date(date.getFullYear(), date.getMonth(), 0).getDate();
+  const monthName = date.toLocaleString('default', { month: 'short' });
+  const currentYear = date.getFullYear();
+
+  dateHeader.textContent = `${monthName} ${currentYear}`;
+
+  // Previous month padding
+  for (let i = firstDay; i > 0; i--) {
+    const div = document.createElement('div');
+    div.textContent = prevDays - i + 1;
+    div.classList.add('other');
+    daysGrid.appendChild(div);
+  }
+
+  // Current month days
+  for (let i = 1; i <= daysInMonth; i++) {
+    const div = document.createElement('div');
+    div.textContent = i;
+    if (i === new Date().getDate() && date.getMonth() === new Date().getMonth()) {
+      div.classList.add('today');
+    }
+    daysGrid.appendChild(div);
+  }
+
+  // Next month padding
+  for (let i = 1; i <= 6 - lastDay; i++) {
+    const div = document.createElement('div');
+    div.textContent = i;
+    div.classList.add('other');
+    daysGrid.appendChild(div);
+  }
+}
+
+
+//allow for click in to change month and year in calendar header and render dates according to changes
+// show tasks with due date on selected date
+// move calendar from sidebar to above task container and render tasks based on date? And then an 'all tasks' button to show all tasks?
+// update task, project, list forms to match UI elements, modal that sits on top of other content
+
+document.querySelector('.next').addEventListener('click', () => {
+  date.setMonth(date.getMonth() + 1);
+  renderCalendar();
+});
+
+document.querySelector('.prev').addEventListener('click', () => {
+  date.setMonth(date.getMonth() - 1);
+  renderCalendar();
+});
+
+document.querySelector('.today').addEventListener('click', () => {
+    date.setTime(Date.now());
+    renderCalendar();
+})
+
+renderCalendar();   
+
+
 //EVENT LISTENERS ---------------------------------------------------------------------
 addNewBtn.addEventListener('click', () => {
     addNewBtn.ariaExpanded = addNewBtn.ariaExpanded !== 'true' ? 'true' : 'false';
@@ -796,6 +898,15 @@ listContainer.addEventListener('click', (e) => {
     }
 });
 
+mobileHeaderIcons.forEach(button => {
+    button.addEventListener('click', () => {
+        const container = document.getElementById(button.getAttribute('aria-controls'));
+        const isExpanded = button.getAttribute('aria-expanded') !== 'true';
+        container.classList.toggle('mobile-open', isExpanded);
+        button.setAttribute('aria-expanded', String(isExpanded));
+    });
+});
+
 sidebarCloseBtn.addEventListener('click', () => {
     const isCollapsed = sidebar.classList.toggle('collapsed');
     const projectIconBtn = document.querySelector('#projects-header-sidebar .icon-btn');
@@ -832,7 +943,7 @@ todoApp.addEventListener('change', (event) => {
 search.addEventListener('input', (e) => { //searches current task list only
     const query = e.target.value.trim().toLowerCase();
     const searchList = document.getElementById('tasks-container');
-    const items = searchList.querySelectorAll('.task-content');
+    const items = searchList.querySelectorAll('.task-body');
 
     items.forEach(item => {
         const text = item.textContent.toLowerCase();

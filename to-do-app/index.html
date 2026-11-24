@@ -35,6 +35,7 @@
     <div class="menu-sidebar">
       <div class="projects">
         <div id='projects-header-sidebar'>
+          <button class="mobile-header-icon" type="button" aria-label="Toggle projects" aria-controls="project-container" aria-expanded="false"><i data-feather="chevron-down" aria-hidden="true"></i></button>
           <h3>Projects</h3>
           <button title='Create a new project' class="icon-btn" ><i id="project-icon-toggle" data-feather="folder-plus"></i></button>
         </div>
@@ -43,12 +44,30 @@
       </div>
       <div class="lists">
         <div id="lists-header-sidebar">
+          <button class="mobile-header-icon" type="button" aria-label="Toggle lists" aria-controls="list-container" aria-expanded="false"><i data-feather="chevron-down" aria-hidden="true"></i></button>
            <h3>Lists</h3>
            <button title='Create a new list' class="icon-btn" ><i id="list-icon-toggle" data-feather="file-plus"></i></button>
         </div>       
         <!-- <button id="delete-lists-btn">delete lists</button> -->
         <div id="list-container"></div>
       </div>
+      <div id="sidebar-border"></div>
+      <div class="sidebar-calendar">
+        <button class="today">Today</button>
+        <div class="cal-header">
+          <button class="prev">←</button>
+          <span class="month-year">October 2024</span>
+          <button class="next">→</button>
+        </div>
+        <div class="cal-weekdays">
+          <div>S</div><div>M</div><div>T</div><div>W</div><div>T</div><div>F</div><div>S</div>
+        </div>
+        <div class="cal-days" id="daysGrid"></div>
+        <div class="cal-agenda">
+          <h4>Upcoming</h4>
+          <div class="event"><span class="time">10:00</span> Sprint Planning</div>
+        </div>
+      </div>   
     </div>
     <div class="todo-app">
       <div id="task-form-home">
