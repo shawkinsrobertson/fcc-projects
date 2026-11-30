@@ -24,6 +24,7 @@
 - empty states
 - final responsiveness checks
 - README.md
+- seed with test data for review
 
 
 ### 11/19/2026
