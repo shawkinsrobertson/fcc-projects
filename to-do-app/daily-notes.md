@@ -1,17 +1,31 @@
 # Daily Build Notes and JTBD
 
 ## JTBD (end date: 11/06/2026)
-- [ ] Write rules for data handling and behavior (see ?s to build toward)
+- [x] Write rules for data handling and behavior (see ?s to build toward)
 - [x] Write through logic/behavior for project create/edit/delete, list create/edit/delete, leftover task destinations
 - [ ] Test behavior functions
 - [x] Render everything to UI or log to console to see each step and what breaks
 - [ ] Write errors, dialogues, and empty states
-- [ ] UI: architecture, affordances, validation, layout, animations, responsiveness
+- [x] UI: architecture, affordances, validation, layout, animations, responsiveness
 - [x] Sort, Filter, and Search functions
-- [ ] Task, Project, and List forms should mimic their rendered components (task card, project and list dashboards)
+- [x] Task, Project, and List forms should mimic their rendered components (task card, project and list dashboards)
 - [x] PR once dashboard and reset/discard bugs are fixed
 
 ----------------------------------------------------------------------------------------------
+### 11/30/2026
+- final UI updates: colors, spacing, reorganizing task card elements, color affordances
+- removed sidebar calendar and added date scroll with filtering by due date/today/all
+- cleaned up subtask logic for delete (was deleting parent task instead of current subtask), promoting subtasks to parent tasks when current parent task is deleted
+- deleted projects from UI and application flow. 
+- wired up event listener to `+add` in subtask header
+
+#### Still to-do
+- testing, errors, warnings
+- empty states
+- final responsiveness checks
+- README.md
+
+
 ### 11/19/2026
 preliminary restructuring of UI: 
 - moved logo, search and sort to header
