@@ -1,0 +1,36 @@
+
+.hourly-forecast-container {
+    width: 100%;
+    box-sizing:border-box;
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 0.5rem;
+    gap: 1rem;
+}
+
+.hourly-forecast-section {
+    width: 100%;
+    box-sizing:border-box;
+}
+
+.hourly-forecast-section h3 {
+    text-align: left;
+    margin: 0.5rem 0;
+    font-size: 1rem;
+    font-weight: 400;
+}
+
+.hourly-forecast-card {
+    box-sizing: border-box;
+    background-color: var(--bg);
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 100px;
+    align-items: center;
+    justify-content: center;
+    width: 100px;
+    padding: 0.5rem;
+    border: 0.5px solid #ccc;
+    border-radius: 0.5rem;
+}

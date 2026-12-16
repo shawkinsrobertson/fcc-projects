@@ -1,0 +1,72 @@
+
+.daily-forecast-section {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 1rem;
+    margin-top: 2rem;
+}
+
+.daily-forecast-section h2 {
+    text-align: left;
+    margin: 0;
+    width: 100%;
+    max-width: 600px;
+
+}
+
+.daily-forecast-container {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    max-width: 600px;
+}
+
+.daily-forecast-wrapper {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+}
+
+.daily-forecast-card {
+    box-sizing: border-box;
+    background-color: var(--bg);
+    color: inherit;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    padding: 1rem;
+    border: 0.5px solid #ccc;
+    border-radius: 0.5rem;
+}
+
+.daily-date-icon-description {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0.5rem;
+}
+
+.daily-precipitation-container {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 0;
+}
+
+.daily-forecast-description {
+    font-size: 0.8rem;
+    padding: 0;
+    margin: 0;
+}

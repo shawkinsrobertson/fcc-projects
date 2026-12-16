@@ -1,16 +1,10 @@
 # Doing.
 
-A responsive task manager for organizing work, personal tasks, and health goals with lists, due dates, search, sorting, subtasks, and completion tracking. Seed data was used to showcase typical tasks in the screenshots.
+A responsive task manager for organizing work, personal tasks, and health goals with lists, due dates, search, sorting, subtasks, and completion tracking. The screenshots use sample tasks and lists to show the desktop and mobile layouts.
 
-## Screenshots
 
-### Desktop
+![Doing. desktop view with sample tasks](./screenshots/desktop.png)
 
-![Doing. desktop view](./screenshots/desktop.png)
-
-### Mobile
-
-![Doing. mobile view](./screenshots/mobile.png)
 
 [View source](https://github.com/shawkinsrobertson/fcc-projects/tree/main/to-do-app)
 

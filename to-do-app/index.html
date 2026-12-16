@@ -12,7 +12,6 @@
 <body>
   <header id="site-header">
     <div id="logo-and-title">
-      <button id="logo" aria-label="close" type="button"><span class="poop">💩</span></button>
       <h1>Doing.</h1>
     </div>
     <div id="search-and-sort">
@@ -21,9 +20,14 @@
         <button id="sort-alpha" class="chip">A-Z</button>
         <button id="sort-due-first" class="chip">Due: first-last</button>
       </div>
+      <select id="mobile-sort" aria-label="Sort tasks">
+        <option value="">Sort by</option>
+        <option value="alpha">A-Z</option>
+        <option value="due">Due: first-last</option>
+      </select>
     </div>
     <div class="menu-wrapper">
-      <button id="add-new-btn" type='button' aria-label='create new item' aria-controls='button dropdown' aria-expanded="false">Create</button>
+      <button id="add-new-btn" type='button' aria-label='create new item' aria-controls='button dropdown' aria-expanded="false">+</button>
       <div id="button-dropdown" class="menu-panel">
         <button id="open-task-form-btn" type="btn">New Task</button>
         <button id="open-list-form-btn" type="btn">New List</button>
@@ -42,7 +46,6 @@
         <!-- <button id="delete-lists-btn">delete lists</button> -->
         <div id="list-container"></div>
       </div>
-      <div id="sidebar-border"></div>
     </div>
     <div class="todo-app">
       <div id="date-strip" class="date-strip" role="group" aria-label="Filter tasks by due date"></div>

@@ -1,6 +1,6 @@
 const url = 'https://geocoding-api.open-meteo.com/v1/search';
 
-export async function searchLocations(name: string) {
+export async function locationSearch(name: string) {
     const params = new URLSearchParams({
         name,
         count: '10',

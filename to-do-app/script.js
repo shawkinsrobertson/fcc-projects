@@ -25,10 +25,10 @@ const addOrUpdateListBtn = document.getElementById('add-or-update-list-btn');
 const cancelBtn = document.getElementById('cancel-btn');
 const editListBtn = document.getElementById('edit-list-btn');
 const deleteListBtn = document.getElementById('delete-list-btn');
-const sidebarCloseBtn = document.getElementById('logo');
 const search = document.getElementById('search');
 const sortAlphaBtn = document.getElementById('sort-alpha');
 const sortDueFirstBtn = document.getElementById('sort-due-first');
+const mobileSortSelect = document.getElementById('mobile-sort');
 const mobileHeaderIcons = document.querySelectorAll('.mobile-header-icon');
 const sidebarAddListBtn = document.querySelector('#lists-header-sidebar .icon-btn');
 const allTasksFilter = document.getElementById('all-tasks-filter');
@@ -181,13 +181,19 @@ const toggleCollapsable = (el) => {
 const sortByAlpha = () => {
     alphaSort = !alphaSort;
     sortAlphaBtn.classList.toggle('active', alphaSort);
+    updateMobileSortSelect();
     updateTaskContainer();
 };
 
 const sortByDueDate = () => {
     dueDateSort = !dueDateSort;
     sortDueFirstBtn.classList.toggle('active', dueDateSort);
+    updateMobileSortSelect();
     updateTaskContainer();
+};
+
+const updateMobileSortSelect = () => {
+    mobileSortSelect.value = dueDateSort ? 'due' : alphaSort ? 'alpha' : '';
 };
 
 const countSubtasks = (el) => {
@@ -208,11 +214,13 @@ const toDateKey = (date) => {
 const getTodayDateKey = () => toDateKey(new Date());
 
 const renderDateStrip = () => {
-    const scrollLeft = dateStrip.scrollLeft;
+    const dateCount = window.matchMedia('(max-width: 760px)').matches ? 5 : 10;
+    if (dateStrip.childElementCount === dateCount) return false;
+
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     const todayKey = getTodayDateKey();
-    const dateButtons = Array.from({ length: 31 }, (_, offset) => {
+    const dateButtons = Array.from({ length: dateCount }, (_, offset) => {
         const date = new Date(today);
         date.setDate(today.getDate() + offset);
         const dateKey = toDateKey(date);
@@ -236,7 +244,10 @@ const renderDateStrip = () => {
     });
 
     dateStrip.replaceChildren(...dateButtons);
-    dateStrip.scrollLeft = scrollLeft;
+    if (selectedDate && !dateButtons.some(button => button.dataset.date === selectedDate)) {
+        selectedDate = null;
+    }
+    return true;
 };
 
 const matchesList = (task, listTitle) => task.list?.trim().toLowerCase() === listTitle.trim().toLowerCase();
@@ -260,6 +271,13 @@ const getVisibleTasks = () => {
         visibleTasks = visibleTasks.sort((a, b) => (a.date ?? '').localeCompare(b.date ?? ''));
     }
     return visibleTasks;
+};
+
+const createEmptyState = () => {
+    const message = document.createElement('p');
+    message.className = 'empty-state';
+    message.textContent = 'No tasks yet. Click + to create a task or list.';
+    return message;
 };
 
 
@@ -386,7 +404,11 @@ const updateTaskContainer = () => {
         listDashboard.style.display = 'none';
         listDashboard.style.backgroundColor = '';
         listDashboard.removeAttribute('data-list');
-        tasksContainer.replaceChildren(...visibleTasks.map(task => createTaskElement(task)));
+        tasksContainer.replaceChildren(
+            ...(visibleTasks.length
+                ? visibleTasks.map(task => createTaskElement(task))
+                : [createEmptyState()])
+        );
     }
 
     const isAllTasksActive = !activeListTitle && !selectedDate;
@@ -764,7 +786,11 @@ const createDashboardContent = (title, description, tasks) => {
 
     const taskList = document.createElement('div');
     taskList.className = 'filtered-task-list';
-    taskList.replaceChildren(...tasks.map(task => createTaskElement(task, { showListChip: false })));
+    taskList.replaceChildren(
+        ...(tasks.length
+            ? tasks.map(task => createTaskElement(task, { showListChip: false }))
+            : [createEmptyState()])
+    );
 
     content.append(header, taskList);
     return content;
@@ -807,6 +833,9 @@ const openNewListForm = () => {
 
 renderDateStrip();
 updateTaskContainer();
+window.addEventListener('resize', () => {
+    if (renderDateStrip()) updateTaskContainer();
+});
 if (listData.length) {
     updateListContainer();
 }
@@ -867,14 +896,18 @@ mobileHeaderIcons.forEach(button => {
     });
 });
 
-sidebarCloseBtn.addEventListener('click', () => {
+sidebar.addEventListener('click', (event) => {
+    if (event.target.closest('button, .list')) return;
+
     const isCollapsed = sidebar.classList.toggle('collapsed');
     const listIconBtn = document.querySelector('#lists-header-sidebar .icon-btn');
     const listIcon = document.createElement('i');
     listIcon.dataset.feather = isCollapsed ? 'file' : 'file-plus';
     listIconBtn.replaceChildren(listIcon);
+    const isMinimized = allTasksFilter.classList.toggle('minimized');
+    allTasksFilter.innerText = isMinimized? '✓' : 'All Tasks';
     feather.replace();
-})
+});
 
 todoApp.addEventListener('change', (event) => {
     if (!event.target.matches('.task input[type="checkbox"], .subtask input[type="checkbox"]')) return;
@@ -900,45 +933,7 @@ allTasksFilter.addEventListener('click', () => {
     updateTaskContainer();
 });
 
-let isDraggingDateStrip = false;
-let draggedDateStrip = false;
-let dateStripDragStartX = 0;
-let dateStripScrollStart = 0;
-
-dateStrip.addEventListener('pointerdown', (event) => {
-    if (event.pointerType !== 'mouse' || event.button !== 0) return;
-    isDraggingDateStrip = true;
-    draggedDateStrip = false;
-    dateStripDragStartX = event.clientX;
-    dateStripScrollStart = dateStrip.scrollLeft;
-    dateStrip.classList.add('is-dragging');
-});
-
-document.addEventListener('pointermove', (event) => {
-    if (!isDraggingDateStrip) return;
-    const distance = event.clientX - dateStripDragStartX;
-    if (Math.abs(distance) > 4) {
-        draggedDateStrip = true;
-        dateStrip.scrollLeft = dateStripScrollStart - distance;
-        event.preventDefault();
-    }
-});
-
-document.addEventListener('pointerup', () => {
-    isDraggingDateStrip = false;
-    dateStrip.classList.remove('is-dragging');
-    if (draggedDateStrip) {
-        window.setTimeout(() => { draggedDateStrip = false; }, 0);
-    }
-});
-
 dateStrip.addEventListener('click', (event) => {
-    if (draggedDateStrip) {
-        event.preventDefault();
-        event.stopPropagation();
-        draggedDateStrip = false;
-        return;
-    }
     const dateButton = event.target.closest('.date-tile');
     if (!dateButton) return;
     selectedDate = dateButton.dataset.date;
@@ -954,6 +949,14 @@ search.addEventListener('input', (e) => {
 sortAlphaBtn.addEventListener('click', () => sortByAlpha());
 
 sortDueFirstBtn.addEventListener('click', () => sortByDueDate());
+
+mobileSortSelect.addEventListener('change', () => {
+    alphaSort = mobileSortSelect.value === 'alpha';
+    dueDateSort = mobileSortSelect.value === 'due';
+    sortAlphaBtn.classList.toggle('active', alphaSort);
+    sortDueFirstBtn.classList.toggle('active', dueDateSort);
+    updateTaskContainer();
+});
 
 
 sidebarAddListBtn.addEventListener('click', openNewListForm);
